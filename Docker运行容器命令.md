@@ -9,3 +9,6 @@ docker run --name nginx -p 8080:80 -v /Users/chenyun/Project/data/nginx/conf.d:/
 
 # phpmyadmin
 docker run --name phpmyadmin -d -p 8081:80 -e PMA_ARBITRARY=1 phpmyadmin/phpmyadmin
+
+# docker镜像私服 registry
+docker run -d -p 5000:5000 --restart=always --name registry -v D:\data\registry:/var/lib/registry registry
