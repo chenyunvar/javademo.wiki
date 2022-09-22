@@ -47,7 +47,7 @@ ADD domain-test-starter/target/domain-test-starter-0.0.1-SNAPSHOT.jar ./app.jar
 # 这里指jar包里面填的端口，才能映射暴露出去，更换成java项目配置的端口
 EXPOSE 8088
 # 启动脚本
-ENTRYPOINT ["java","-jar","/app.jar"]
+ENTRYPOINT java -Xms128m -Xmx512m -jar /app.jar
 ```
 ### 执行项目构建
 ```
