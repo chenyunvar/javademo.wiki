@@ -67,6 +67,6 @@ docker run --name domain_test -d -p 8088:8088 domain_test:1.0
 ```
 创建shell文件，运行即可在docker容器中运行java项目
 
-![image](https://user-images.githubusercontent.com/64128942/191649458-894c03bb-c554-4680-8320-bbdcae5def05.png)
-![image](https://user-images.githubusercontent.com/64128942/191649533-fac4f3d4-3932-465e-8d4d-f2c59fa52c76.png)
+![image](https://user-images.githubusercontent.com/64128942/191652087-aa61ba63-0866-4918-a102-e3342005f900.png)
+
 
