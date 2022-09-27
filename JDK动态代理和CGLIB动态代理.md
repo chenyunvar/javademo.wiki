@@ -93,6 +93,7 @@ public class LycAspectTest {
 ```
 通过配置VM参数可以将动态生成的代理类的字节码文件保存到本地，方便观察分析代理类的结构。
 > JDK8及以前版本：-Dsun.misc.ProxyGenerator.saveGeneratedFiles=true
+
 > JDK8以后版本：-Djdk.proxy.ProxyGenerator.saveGeneratedFiles=true
 
 生成的代理类如下：
