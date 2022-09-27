@@ -145,6 +145,105 @@ public class LycAspectTest {
    }
 }
 ```
+同样的通过编码的方式也可以将动态生成的代理类的字节码文件保存到本地，代码如下：
+```
+//保存生成的字节码文件
+byte[] generate = enhancer.getStrategy().generate(enhancer);
+FileOutputStream fileOutputStream = new FileOutputStream(
+new File("C:\\个人文档\\learing\\lyccglibtest.class"));
+fileOutputStream.write(generate);
+fileOutputStream.flush();
+fileOutputStream.close();
+```
+执行上面的LycAspectTest 测试代码，本地项目目录下也会生成的字节码文件。反编译观察分析它的结构：
+![image](https://user-images.githubusercontent.com/64128942/192425500-3b6b12f5-5056-42e4-ab9a-867adcfd4df0.png)
 
+可以看到CGLIB生成的代理类是通过创建一个新的类继承被代理类，并重写了父类的方法，在重写的方法里面调用的接口的intercept方法，这个就是前面定义的调用目标类的目标方法的具体逻辑，在这里面可以增加额外的逻辑实现对目标方法的增强。
 
+这种通过创建子类并重写父类方法的方式就要求被代理的方法不能被final修饰，否则子类无法重写也就无法进行代理。
 
+动态代理一个比较重要的应用就是在Spring框架中AOP基于动态代理在程序运行期间对目标方法进行增强。
+在IOC阶段通过跟踪代码可以知道，对于开启切面编程或者开启事务管理的配置的项目，在初始化Bean的前后会调用BeanPostProcessor的两个方法，在初始化Bean之前调用postProcessBeforeInitialization方法解析切面类生成通知类，在初始化Bean之后调用postProcessAfterInitialization判断匹配切面通知类以及增强器，如果有匹配到就会生成代理类，代码如下：
+![image](https://user-images.githubusercontent.com/64128942/192425575-0a372644-0bd2-4506-a5c6-38173ac1b535.png)
+
+两种代理的核心逻辑方法：
+> JdkDynamicAopProxy. invoke(Object proxy, Method method, Object[] args)
+```
+// 获取目标类
+target = targetSource.getTarget();
+Class<?> targetClass = (target != null ? target.getClass() : null);
+// 获取方法的拦截器链
+List<Object> chain = this.advised.getInterceptorsAndDynamicInterceptionAdvice(method, targetClass);
+if (chain.isEmpty()) {
+    // 如果没有拦截器直接反射执行目标方法
+    Object[] argsToUse = AopProxyUtils.adaptArgumentsIfNecessary(method, args);
+    retVal = AopUtils.invokeJoinpointUsingReflection(target, method, argsToUse);
+}
+else {
+    // 将拦截器链组装成MethodInvocation
+    **MethodInvocation invocation = new ReflectiveMethodInvocation(proxy, target, method, args, targetClass, chain);**
+    // 调用proceed()执行拦截器
+    retVal = **invocation.proceed();** 
+}
+```
+
+> CglibAopProxy. intercept(Object proxy, Method method, Object[] args, MethodProxy methodProxy)
+```
+//获取目标类
+target = targetSource.getTarget();
+Class<?> targetClass = (target != null ? target.getClass() : null);
+// 获取拦截器链
+List<Object> chain = this.advised.getInterceptorsAndDynamicInterceptionAdvice(method, targetClass);
+Object retVal;
+if (chain.isEmpty() && CglibMethodInvocation.isMethodProxyCompatible(method)) {
+	// 直接反射执行
+	Object[] argsToUse = AopProxyUtils.adaptArgumentsIfNecessary(method, args);
+	retVal = invokeMethod(target, method, argsToUse, methodProxy);
+}else {
+	// 调用拦截器
+	retVal = new CglibMethodInvocation(proxy, target, method, args, targetClass, chain, methodProxy).proceed();
+}
+// 返回值
+retVal = processReturnType(proxy, target, method, retVal);
+return retVal;
+```
+
+CGLIB代理里面CglibMethodInvocation.proceed()逻辑是执行super.proceed();而CglibMethodInvocation 继承ReflectiveMethodInvocation
+这样看来AOP中JDK动态代理和CGLIB动态代理最终都是调用的ReflectiveMethodInvocation.proceed()，这个类的方法具体逻辑如下：
+![image](https://user-images.githubusercontent.com/64128942/192425794-f44318f2-82a1-4d3d-9ff9-973705382512.png)
+
+对于@Aspect切面类生成的通知类会执行if里面的代码，而@Transaction事务管理中事务增强器TransactionInterceptor会执行else里面的代理。看下事务管理如何进行事务增强的：
+```
+TransactionInterceptor类：
+
+public Object invoke(final MethodInvocation invocation) throws Throwable {
+    Class<?> targetClass = (invocation.getThis() != null ? AopUtils.getTargetClass(invocation.getThis()) : null);
+    return invokeWithinTransaction(invocation.getMethod(), targetClass, invocation::proceed);
+}
+```
+```
+TransactionAspectSupport类：
+protected Object invokeWithinTransaction(Method method, @Nullable Class<?> targetClass,final InvocationCallback invocation) throws Throwable {
+        TransactionAttributeSource tas = getTransactionAttributeSource();
+         final TransactionAttribute txAttr = (tas != null ? tas.getTransactionAttribute(method, targetClass) : null);
+         final PlatformTransactionManager tm = determineTransactionManager(txAttr);
+         final String joinpointIdentification = methodIdentification(method, targetClass, txAttr);
+         
+         if (txAttr == null || !(tm instanceof CallbackPreferringPlatformTransactionManager)) {
+	TransactionInfo txInfo = createTransactionIfNecessary(tm, txAttr, joinpointIdentification); @1 :开启事务
+	Object retVal = null;
+	try {
+	        retVal = invocation.proceedWithInvocation(); @2: 调用拦截器方法执行
+	} catch (Throwable ex) {
+	        completeTransactionAfterThrowing(txInfo, ex);@3: 异常回滚处理
+	        throw ex;
+	} finally {
+	        cleanupTransactionInfo(txInfo);@4:最终处理
+	}
+	commitTransactionAfterReturning(txInfo);@5:事务提交
+	return retVal;
+        }
+}
+```
+
+AOP中实现增强就是生成代理类的时候定义的调用目标类的目标方法的逻辑，将通知类或者增强器封装成拦截器链，采用责任链模式首先依次调用拦截器的方法执行拦截器内部逻辑，所有拦截器都调用后最后再调用目标方法，然后再依次返回到每个拦截器最终将执行结果返回出去。
