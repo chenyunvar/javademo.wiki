@@ -54,7 +54,7 @@ Q: 为什么主线程一直没有重新加载主内存的变量呢？
 * CPU有空闲时间时（比如线程休眠、IO操作等）
 
 ## 工作内存重新加载主内存方案
-### 1.加volatile关键字
+### 1. 加volatile关键字
 ```
 class ThreadDemo implements Runnable {
     // 方案1：添加volatile关键字
@@ -73,7 +73,7 @@ class ThreadDemo implements Runnable {
     }
 }
 ```
-### 2.main线程加休眠时间
+### 2. main线程加休眠时间
 ```
 public class MemorySync {
     public static void main(String[] args) throws InterruptedException {
@@ -90,7 +90,7 @@ public class MemorySync {
     }
 }
 ```
-### 3.IO操作等，比如File file = new File(“F://temp.txt”)
+### 3. IO操作等，比如File file = new File(“F://temp.txt”)
 ```
 public class MemorySync {
     public static void main(String[] args) throws InterruptedException {
@@ -107,7 +107,7 @@ public class MemorySync {
     }
 }
 ```
-### 4.线程释放锁
+### 4. 线程释放锁
 ```
  public class MemorySyncVolatile {
     public static void main(String[] args) throws InterruptedException {
