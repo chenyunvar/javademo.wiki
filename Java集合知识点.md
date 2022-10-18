@@ -58,3 +58,7 @@ threshold = capacity * loadFactor，当 Size>=threshold的时候，那么就要�
 1. ArrayList集合底层使用Object[]存储，非线程安全的。
 2. ArrayList的默认初始容量为10，扩容因子为1.5。
 3. 建议给定一个预估计的初始化容量，减少数组扩容的次数，这是ArrayList集合比较重要的优化策略.因为在在扩容的同时需要将原来数组中的数据复制到新数组里，但如果要插入大量数据时，赋值数组的形式效率很低，所以大多数情况下会使用带参构造函数，传入一个预估计容量，提前定义好容量。
+
+# CopyOnWriteArrayList
+1. CopyOnWriteArrayList内部有个“volatile数组”(array)来保持数据。在“添加/修改/删除”数据时，都会新建一个数组，并将更新后的数据拷贝到新建的数组中，最后再将该数组赋值给“volatile数组”。这就是它叫做CopyOnWriteArrayList的原因！CopyOnWriteArrayList就是通过这种方式实现的动态数组；不过正由于它在“添加/修改/删除”数据时，都会新建数组，所以涉及到修改数据的操作，CopyOnWriteArrayList效率很 低；但是单单只是进行遍历查找的话，效率比较高。
+2. CopyOnWriteArrayList是通过volatile和监视器锁Synchrnoized来实现的，是线程安全的。
