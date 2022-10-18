@@ -1,4 +1,4 @@
-# Hashmap
+# HashMap
 HashMap 主要用来存放键值对，它基于哈希表的 Map 接口实现，是常用的 Java 集合之一，是非线程安全的。
 
 HashMap 可以存储 null 的 key 和 value，但 null 作为键只能有一个，null 作为值可以有多个
@@ -53,3 +53,8 @@ loadFactor 太大导致查找元素效率低，太小导致数组的利用率低
 * threshold
 
 threshold = capacity * loadFactor，当 Size>=threshold的时候，那么就要考虑对数组的扩增了，也就是说，这个的意思就是 衡量数组是否需要扩增的一个标准。
+
+# ArrayList
+1. ArrayList集合底层使用Object[]存储，非线程安全的。
+2. ArrayList的默认初始容量为10，扩容因子为1.5。
+3. 建议给定一个预估计的初始化容量，减少数组扩容的次数，这是ArrayList集合比较重要的优化策略.因为在在扩容的同时需要将原来数组中的数据复制到新数组里，但如果要插入大量数据时，赋值数组的形式效率很低，所以大多数情况下会使用带参构造函数，传入一个预估计容量，提前定义好容量。
