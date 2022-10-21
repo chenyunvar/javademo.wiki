@@ -16,6 +16,8 @@ Java 线程在运行的生命周期中的指定时刻只可能处于下面 6 种
 * TIME_WAITING：超时等待状态，可以在指定的时间后自行返回而不是像 WAITING 那样一直等待。
 * TERMINATED：终止状态，表示该线程已经运行完毕。
 
+Blocked 与 Waiting 的区别是 Blocked 在等待其他线程释放 monitor 锁，而 Waiting 则是在等待某个条件，比如 join 的线程执行完毕，或者是 notify()/notifyAll() 。
+
 线程在生命周期中并不是固定处于某一个状态而是随着代码的执行在不同状态之间切换。
 ![image](https://user-images.githubusercontent.com/64128942/193178720-0d94ac83-5a94-4789-9c5b-99e44388dbc8.png)
 
